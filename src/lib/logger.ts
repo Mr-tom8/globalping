@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import process from 'node:process';
 import apmAgent from 'elastic-apm-node';
 import ElasticWriter from 'h-logger2-elastic';
@@ -17,6 +18,14 @@ if (process.env['ELASTIC_SEARCH_URL']) {
 const loggerOptions = {
 	inspectOptions: { breakLength: 120 },
 };
+
+apmAgent.addErrorFilter((payload) => {
+	if (payload['exception']?.type === 'AbortError') {
+		return false;
+	}
+
+	return payload;
+});
 
 const logger = new Logger(
 	'globalping-api',
